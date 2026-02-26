@@ -2,7 +2,7 @@
 
 > An interactive space education platform for curious young minds — built for the Spacey Science Technical Challenge.
 
-**Live Demo:** [https://spacey-science.vercel.app](https://spacey-science.vercel.app) *(deploy to update)*  
+**Live Demo:** [https://spacey-science-ten.vercel.app](https://spacey-science-ten.vercel.app) *(deploy to update)*  
 **Path Chosen:** Path 1 — The Interactive Journey (Frontend & Product UX)
 
 ---
@@ -100,7 +100,7 @@ Following the spec's guidance on **clean separation of UI state vs. Server state
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/your-username/spacey-science.git
+git clone https://github.com/sachinrjpt/spacey-science
 cd spacey-science
 
 # 2. Install dependencies
