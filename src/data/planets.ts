@@ -1,0 +1,141 @@
+import type { Planet, QuizBank } from '@/types';
+
+export const PLANETS: Planet[] = [
+  {
+    id: 'mercury',
+    name: 'Mercury',
+    emoji: '☿',
+    tag: 'Rocky',
+    color: '#9ca3af',
+    gravity: 3.7,
+    distance: 0.39,
+    moons: 0,
+    diameter: 4879,
+    facts: [
+      'Mercury is the smallest planet in our Solar System.',
+      'A day on Mercury lasts 59 Earth days, but a year is only 88 Earth days.',
+      'Surface temperatures swing between −180°C and 430°C.',
+      'Mercury has no atmosphere to trap heat or block meteorites.',
+    ],
+  },
+  {
+    id: 'venus',
+    name: 'Venus',
+    emoji: '♀',
+    tag: 'Cloudy',
+    color: '#fcd34d',
+    gravity: 8.87,
+    distance: 0.72,
+    moons: 0,
+    diameter: 12104,
+    facts: [
+      'Venus is the hottest planet at 465°C — hotter than Mercury!',
+      'Venus rotates backwards compared to most planets.',
+      'A day on Venus is longer than its year.',
+      'Venus is covered in thick clouds of sulphuric acid.',
+    ],
+  },
+  {
+    id: 'earth',
+    name: 'Earth',
+    emoji: '🌍',
+    tag: 'Home',
+    color: '#3b82f6',
+    gravity: 9.81,
+    distance: 1.0,
+    moons: 1,
+    diameter: 12742,
+    facts: [
+      'Earth is the only known planet with liquid water on its surface.',
+      'Our atmosphere is 78% nitrogen and 21% oxygen.',
+      'Earth has a powerful magnetic field that protects us from solar winds.',
+      "The Moon stabilises Earth's axial tilt, giving us stable seasons.",
+    ],
+  },
+  {
+    id: 'mars',
+    name: 'Mars',
+    emoji: '♂',
+    tag: 'Red',
+    color: '#ef4444',
+    gravity: 3.72,
+    distance: 1.52,
+    moons: 2,
+    diameter: 6779,
+    facts: [
+      'Mars has the largest volcano in the Solar System: Olympus Mons.',
+      'A Martian day is 24 hours and 37 minutes — very similar to Earth!',
+      'Mars has two tiny moons: Phobos and Deimos.',
+      'The red colour comes from iron oxide (rust) on its surface.',
+    ],
+  },
+  {
+    id: 'jupiter',
+    name: 'Jupiter',
+    emoji: '♃',
+    tag: 'Giant',
+    color: '#f97316',
+    gravity: 24.79,
+    distance: 5.2,
+    moons: 95,
+    diameter: 139820,
+    facts: [
+      'Jupiter is so massive it could fit all other planets inside it!',
+      'The Great Red Spot is a storm that has raged for over 300 years.',
+      'Jupiter has 95 known moons, including the largest moon: Ganymede.',
+      "Jupiter's magnetic field is 20,000 times stronger than Earth's.",
+    ],
+  },
+  {
+    id: 'saturn',
+    name: 'Saturn',
+    emoji: '♄',
+    tag: 'Ringed',
+    color: '#d97706',
+    gravity: 10.44,
+    distance: 9.58,
+    moons: 146,
+    diameter: 116460,
+    facts: [
+      "Saturn's rings are made of ice and rock particles.",
+      'Saturn is so light it could float in water!',
+      'Saturn has 146 known moons — the most in the Solar System.',
+      'Winds on Saturn can reach speeds of 1,800 km/h.',
+    ],
+  },
+];
+
+export const QUIZ_BANK: QuizBank = {
+  mercury: [
+    { q: 'How many moons does Mercury have?', opts: ['0', '1', '2', '4'], a: 0 },
+    { q: 'Mercury is the _____ planet from the Sun.', opts: ['First', 'Second', 'Third', 'Fourth'], a: 0 },
+    { q: "What is one extreme feature of Mercury's temperature?", opts: ['Constant −80°C', 'Extreme swings from −180°C to 430°C', 'Always above 500°C', 'Stable 20°C'], a: 1 },
+  ],
+  venus: [
+    { q: 'Venus is the _____ planet in the Solar System.', opts: ['Coldest', 'Hottest', 'Largest', 'Smallest'], a: 1 },
+    { q: 'What covers Venus in thick layers?', opts: ['Water clouds', 'Sulphuric acid clouds', 'Methane gas', 'Sand storms'], a: 1 },
+    { q: 'How does Venus rotate compared to most planets?', opts: ['Faster', 'The same', 'Backwards', "It doesn't rotate"], a: 2 },
+  ],
+  earth: [
+    { q: "What percentage of Earth's atmosphere is nitrogen?", opts: ['21%', '50%', '78%', '99%'], a: 2 },
+    { q: 'How many moons does Earth have?', opts: ['0', '1', '2', '3'], a: 1 },
+    { q: "What does Earth's magnetic field protect us from?", opts: ['Rain', 'Solar winds', 'Asteroids', 'Gravity'], a: 1 },
+  ],
+  mars: [
+    { q: 'What is the largest volcano on Mars called?', opts: ['Mount Everest', 'Olympus Mons', 'Valles Marineris', 'Hellas Planitia'], a: 1 },
+    { q: "What gives Mars its red colour?", opts: ['Lava', 'Blood', 'Iron oxide', 'Algae'], a: 2 },
+    { q: 'How many moons does Mars have?', opts: ['0', '1', '2', '4'], a: 2 },
+  ],
+  jupiter: [
+    { q: 'The Great Red Spot is a _____ on Jupiter.', opts: ['Volcano', 'Ocean', 'Storm', 'Crater'], a: 2 },
+    { q: 'Approximately how many moons does Jupiter have?', opts: ['12', '95', '2', '50'], a: 1 },
+    { q: "Jupiter could fit all other planets inside it — True or False?", opts: ['True', 'False', 'Only the small ones', 'Only in theory'], a: 0 },
+  ],
+  saturn: [
+    { q: "What are Saturn's rings mostly made of?", opts: ['Gas', 'Dust and gold', 'Ice and rock', 'Plastic'], a: 2 },
+    { q: 'Saturn has the most moons in the Solar System — how many?', opts: ['95', '12', '146', '67'], a: 2 },
+    { q: 'Could Saturn float in water?', opts: ["Yes — it's very low density", "No — it's too heavy", 'Only its rings', 'Only its core'], a: 0 },
+  ],
+};
+
+export const TOTAL_XP = 600; // 100 XP per planet (6 planets)

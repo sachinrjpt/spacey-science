@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spacey Science 🚀</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --space-bg: #03060f;
+    --space-deep: #060d1f;
+    --nebula-purple: #6c3fc5;
+    --nebula-blue: #2563eb;
+    --star-yellow: #fbbf24;
+    --star-white: #f0f4ff;
+    --planet-orange: #f97316;
+    --planet-blue: #38bdf8;
+    --planet-red: #ef4444;
+    --planet-teal: #14b8a6;
+    --planet-sand: #d97706;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --text-primary: #e2e8f0;
+    --text-muted: #94a3b8;
+    --card-bg: rgba(15,23,42,0.85);
+    --card-border: rgba(99,102,241,0.25);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  html, body, #root {
+    height: 100%;
+    font-family: var(--font);
+    background: var(--space-bg);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  /* ── Starfield ── */
+  .starfield {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle var(--dur, 3s) var(--delay, 0s) infinite ease-in-out alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: var(--min-op, 0.2); transform: scale(1); }
+    to   { opacity: var(--max-op, 1);   transform: scale(1.4); }
+  }
+
+  /* ── Nebula blobs ── */
+  .nebula {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(30px,20px) scale(1.08); }
+  }
+
+  /* ── Layout ── */
+  .app {
+    position: relative;
+    min-height: 100vh;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--card-border);
+    backdrop-filter: blur(12px);
+    background: rgba(3,6,15,0.6);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--star-white);
+    letter-spacing: -0.02em;
+  }
+  .logo span { font-size: 1.5rem; }
+  .xp-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .xp-bar {
+    width: 120px;
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--nebula-blue), var(--nebula-purple));
+    border-radius: 99px;
+    transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .xp-label { color: var(--star-yellow); font-weight: 700; font-size: 0.9rem; }
+
+  /* ── Progress Steps ── */
+  .step-nav {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    padding: 32px 20px 0;
+  }
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: 2px solid rgba(99,102,241,0.3);
+    background: var(--space-deep);
+    color: var(--text-muted);
+    transition: all 0.4s ease;
+    position: relative;
+    z-index: 1;
+  }
+  .step-circle.active {
+    background: linear-gradient(135deg, var(--nebula-blue), var(--nebula-purple));
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 0 20px rgba(99,102,241,0.5);
+    animation: pulse-ring 2s ease-in-out infinite;
+  }
+  .step-circle.done {
+    background: var(--success);
+    border-color: transparent;
+    color: white;
+  }
+  @keyframes pulse-ring {
+    0%,100% { box-shadow: 0 0 20px rgba(99,102,241,0.5); }
+    50%      { box-shadow: 0 0 35px rgba(99,102,241,0.9); }
+  }
+  .step-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+    text-align: center;
+    transition: color 0.3s;
+  }
+  .step-label.active { color: var(--star-white); font-weight: 600; }
+  .step-connector {
+    width: 60px;
+    height: 2px;
+    background: rgba(99,102,241,0.2);
+    margin: 0 -1px;
+    position: relative;
+    top: -2px;
+  }
+  .step-connector.done { background: var(--success); }
+  .step-col { display: flex; flex-direction: column; align-items: center; }
+
+  /* ── Main Content ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 20px 60px;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 32px;
+    width: 100%;
+    backdrop-filter: blur(16px);
+    animation: fadeSlideUp 0.5s ease both;
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--star-white);
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+  }
+  .card-subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  /* ── Planet Selector (Step 1 Intro) ── */
+  .planet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .planet-card {
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius-sm);
+    padding: 20px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    user-select: none;
+  }
+  .planet-card:hover {
+    border-color: rgba(99,102,241,0.5);
+    background: rgba(99,102,241,0.1);
+    transform: translateY(-3px);
+  }
+  .planet-card.selected {
+    border-color: var(--nebula-blue);
+    background: rgba(37,99,235,0.15);
+    box-shadow: 0 0 20px rgba(37,99,235,0.3);
+  }
+  .planet-emoji {
+    font-size: 2.8rem;
+    display: block;
+    margin-bottom: 10px;
+    animation: float 3s ease-in-out infinite;
+  }
+  .planet-card:nth-child(2) .planet-emoji { animation-delay: 0.4s; }
+  .planet-card:nth-child(3) .planet-emoji { animation-delay: 0.8s; }
+  .planet-card:nth-child(4) .planet-emoji { animation-delay: 1.2s; }
+  .planet-card:nth-child(5) .planet-emoji { animation-delay: 1.6s; }
+  .planet-card:nth-child(6) .planet-emoji { animation-delay: 2.0s; }
+  @keyframes float {
+    0%,100% { transform: translateY(0px); }
+    50%      { transform: translateY(-8px); }
+  }
+  .planet-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--star-white);
+    margin-bottom: 2px;
+  }
+  .planet-tag {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  /* ── Fact Panel ── */
+  .fact-panel {
+    background: rgba(37,99,235,0.08);
+    border: 1px solid rgba(37,99,235,0.2);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    margin-bottom: 24px;
+    animation: fadeSlideUp 0.4s ease both;
+  }
+  .fact-panel-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--planet-blue);
+    margin-bottom: 10px;
+  }
+  .fact-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fact-list li {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.5;
+  }
+  .fact-list li::before { content: '✦'; color: var(--star-yellow); flex-shrink: 0; font-size: 0.7rem; margin-top: 3px; }
+
+  /* ── Gravity Slider (Step 2 Interactive) ── */
+  .slider-section { margin-bottom: 28px; }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .slider-value {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--star-yellow);
+  }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.1);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--nebula-blue), var(--nebula-purple));
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(99,102,241,0.6);
+    transition: transform 0.15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  /* ── Orbit Simulator ── */
+  .orbit-canvas-wrap {
+    width: 100%;
+    aspect-ratio: 16/9;
+    max-height: 340px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 24px;
+  }
+  .orbit-canvas-wrap canvas { width: 100% !important; height: 100% !important; display: block; }
+
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .sim-control {
+    flex: 1;
+    min-width: 160px;
+  }
+  .sim-control label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Quiz (Step 3) ── */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .quiz-progress-text {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .quiz-score-badge {
+    background: rgba(251,191,36,0.15);
+    border: 1px solid rgba(251,191,36,0.3);
+    border-radius: 99px;
+    padding: 4px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--star-yellow);
+  }
+  .question-text {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--star-white);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .answer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 480px) { .answer-grid { grid-template-columns: 1fr; } }
+  .answer-btn {
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-sm);
+    padding: 16px 14px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    font-family: var(--font);
+    transition: all 0.2s ease;
+    line-height: 1.4;
+  }
+  .answer-btn:hover:not(:disabled) {
+    border-color: rgba(99,102,241,0.6);
+    background: rgba(99,102,241,0.1);
+    transform: translateY(-1px);
+  }
+  .answer-btn:disabled { cursor: default; }
+  .answer-btn.correct {
+    border-color: var(--success);
+    background: rgba(34,197,94,0.15);
+    color: #86efac;
+  }
+  .answer-btn.wrong {
+    border-color: var(--danger);
+    background: rgba(239,68,68,0.12);
+    color: #fca5a5;
+  }
+  .answer-btn.reveal-correct {
+    border-color: var(--success);
+    background: rgba(34,197,94,0.08);
+    animation: correctPop 0.35s ease;
+  }
+  @keyframes correctPop {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  .feedback-bar {
+    border-radius: var(--radius-sm);
+    padding: 12px 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    animation: fadeSlideUp 0.3s ease;
+  }
+  .feedback-bar.correct { background: rgba(34,197,94,0.15); color: #86efac; border: 1px solid rgba(34,197,94,0.3); }
+  .feedback-bar.wrong   { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border-radius: 99px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    user-select: none;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--nebula-blue), var(--nebula-purple));
+    color: white;
+    box-shadow: 0 4px 20px rgba(99,102,241,0.35);
+  }
+  .btn-primary:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(99,102,241,0.5);
+  }
+  .btn-ghost {
+    background: rgba(255,255,255,0.06);
+    color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+  .btn-success {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: white;
+    box-shadow: 0 4px 20px rgba(34,197,94,0.3);
+  }
+  .btn-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Completion / Badge Screen ── */
+  .completion-screen {
+    text-align: center;
+    padding: 48px 32px;
+    animation: fadeSlideUp 0.6s ease both;
+  }
+  .badge-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+  .badge-ring {
+    position: absolute;
+    inset: -16px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    background: linear-gradient(135deg, var(--star-yellow), var(--nebula-purple)) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: destination-out;
+    mask-composite: exclude;
+    animation: spin 8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .badge-icon {
+    font-size: 6rem;
+    display: block;
+    animation: badgePop 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes badgePop {
+    from { transform: scale(0) rotate(-20deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg);  opacity: 1; }
+  }
+  .badge-stars {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .badge-star {
+    font-size: 1.6rem;
+    animation: starPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  .badge-star:nth-child(1) { animation-delay: 0.3s; }
+  .badge-star:nth-child(2) { animation-delay: 0.5s; }
+  .badge-star:nth-child(3) { animation-delay: 0.7s; }
+  @keyframes starPop {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .completion-title {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--star-white);
+    letter-spacing: -0.04em;
+    margin-bottom: 12px;
+  }
+  .completion-subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+    max-width: 420px;
+    margin: 0 auto 28px;
+    line-height: 1.6;
+  }
+  .score-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(251,191,36,0.1);
+    border: 1px solid rgba(251,191,36,0.3);
+    border-radius: 99px;
+    padding: 10px 24px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--star-yellow);
+    margin-bottom: 32px;
+  }
+
+  /* ── Badges Row ── */
+  .badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .badge-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 99px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    animation: fadeSlideUp 0.4s ease both;
+  }
+  .badge-chip.earned {
+    background: rgba(251,191,36,0.12);
+    border-color: rgba(251,191,36,0.3);
+    color: var(--star-yellow);
+  }
+
+  /* ── Info Chips ── */
+  .info-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .info-chip {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 99px;
+    padding: 5px 14px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .info-chip strong { color: var(--star-white); font-weight: 700; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(15,23,42,0.95);
+    border: 1px solid var(--card-border);
+    border-radius: 99px;
+    padding: 12px 24px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--star-white);
+    backdrop-filter: blur(16px);
+    z-index: 999;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.07);
+    margin: 24px 0;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .header { padding: 14px 18px; }
+    .card { padding: 22px 18px; }
+    .card-title { font-size: 1.3rem; }
+    .planet-grid { grid-template-columns: repeat(3, 1fr); }
+    .step-connector { width: 32px; }
+    .completion-screen { padding: 32px 20px; }
+    .completion-title { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ── Data ──────────────────────────────────────────────────────────────────
+const PLANETS = [
+  {
+    id: 'mercury', name: 'Mercury', emoji: '☿', tag: 'Rocky',
+    color: '#9ca3af', gravity: 3.7, distance: 0.39, moons: 0, diameter: 4879,
+    facts: [
+      'Mercury is the smallest planet in our Solar System.',
+      'A day on Mercury lasts 59 Earth days, but a year is only 88 Earth days.',
+      'Surface temperatures swing between -180°C and 430°C.',
+      'Mercury has no atmosphere to trap heat or block meteorites.',
+    ],
+  },
+  {
+    id: 'venus', name: 'Venus', emoji: '♀', tag: 'Cloudy',
+    color: '#fcd34d', gravity: 8.87, distance: 0.72, moons: 0, diameter: 12104,
+    facts: [
+      'Venus is the hottest planet at 465°C — hotter than Mercury!',
+      'Venus rotates backwards compared to most planets.',
+      'A day on Venus is longer than its year.',
+      'Venus is covered in thick clouds of sulphuric acid.',
+    ],
+  },
+  {
+    id: 'earth', name: 'Earth', emoji: '🌍', tag: 'Home',
+    color: '#3b82f6', gravity: 9.81, distance: 1.0, moons: 1, diameter: 12742,
+    facts: [
+      'Earth is the only known planet with liquid water on its surface.',
+      'Our atmosphere is 78% nitrogen and 21% oxygen.',
+      'Earth has a powerful magnetic field that protects us from solar winds.',
+      'The Moon stabilises Earth\'s axial tilt, giving us stable seasons.',
+    ],
+  },
+  {
+    id: 'mars', name: 'Mars', emoji: '♂', tag: 'Red',
+    color: '#ef4444', gravity: 3.72, distance: 1.52, moons: 2, diameter: 6779,
+    facts: [
+      'Mars has the largest volcano in the Solar System: Olympus Mons.',
+      'A Martian day is 24 hours and 37 minutes — very similar to Earth!',
+      'Mars has two tiny moons: Phobos and Deimos.',
+      'The red colour comes from iron oxide (rust) on its surface.',
+    ],
+  },
+  {
+    id: 'jupiter', name: 'Jupiter', emoji: '♃', tag: 'Giant',
+    color: '#f97316', gravity: 24.79, distance: 5.2, moons: 95, diameter: 139820,
+    facts: [
+      'Jupiter is so massive it could fit all other planets inside it!',
+      'The Great Red Spot is a storm that has raged for over 300 years.',
+      'Jupiter has 95 known moons, including the largest moon: Ganymede.',
+      'Jupiter\'s magnetic field is 20,000 times stronger than Earth\'s.',
+    ],
+  },
+  {
+    id: 'saturn', name: 'Saturn', emoji: '♄', tag: 'Ringed',
+    color: '#d97706', gravity: 10.44, distance: 9.58, moons: 146, diameter: 116460,
+    facts: [
+      'Saturn\'s rings are made of ice and rock particles.',
+      'Saturn is so light it could float in water!',
+      'Saturn has 146 known moons — the most in the Solar System.',
+      'Winds on Saturn can reach speeds of 1,800 km/h.',
+    ],
+  },
+];
+
+const QUIZ_BANK = {
+  mercury: [
+    { q: 'How many moons does Mercury have?', opts: ['0','1','2','4'], a: 0 },
+    { q: 'Mercury is the _____ planet from the Sun.', opts: ['First','Second','Third','Fourth'], a: 0 },
+    { q: 'What is one extreme feature of Mercury\'s temperature?', opts: ['Constant -80°C','Extreme swings from -180°C to 430°C','Always above 500°C','Stable 20°C'], a: 1 },
+  ],
+  venus: [
+    { q: 'Venus is the _____ planet in the Solar System.', opts: ['Coldest','Hottest','Largest','Smallest'], a: 1 },
+    { q: 'What covers Venus in thick layers?', opts: ['Water clouds','Sulphuric acid clouds','Methane gas','Sand storms'], a: 1 },
+    { q: 'How does Venus rotate compared to most planets?', opts: ['Faster','The same','Backwards','It doesn\'t rotate'], a: 2 },
+  ],
+  earth: [
+    { q: 'What percentage of Earth\'s atmosphere is nitrogen?', opts: ['21%','50%','78%','99%'], a: 2 },
+    { q: 'How many moons does Earth have?', opts: ['0','1','2','3'], a: 1 },
+    { q: 'What does Earth\'s magnetic field protect us from?', opts: ['Rain','Solar winds','Asteroids','Gravity'], a: 1 },
+  ],
+  mars: [
+    { q: 'What is the largest volcano on Mars called?', opts: ['Mount Everest','Olympus Mons','Valles Marineris','Hellas Planitia'], a: 1 },
+    { q: 'What gives Mars its red colour?', opts: ['Lava','Blood','Iron oxide','Algae'], a: 2 },
+    { q: 'How many moons does Mars have?', opts: ['0','1','2','4'], a: 2 },
+  ],
+  jupiter: [
+    { q: 'The Great Red Spot is a _____ on Jupiter.', opts: ['Volcano','Ocean','Storm','Crater'], a: 2 },
+    { q: 'Approximately how many moons does Jupiter have?', opts: ['12','95','2','50'], a: 1 },
+    { q: 'Jupiter could fit all other planets inside it — True or False?', opts: ['True','False','Only the small ones','Only in theory'], a: 0 },
+  ],
+  saturn: [
+    { q: 'What are Saturn\'s rings mostly made of?', opts: ['Gas','Dust and gold','Ice and rock','Plastic'], a: 2 },
+    { q: 'Saturn has the most moons in the Solar System — how many?', opts: ['95','12','146','67'], a: 2 },
+    { q: 'Could Saturn float in water?', opts: ['Yes — it\'s very low density','No — it\'s too heavy','Only its rings','Only its core'], a: 0 },
+  ],
+};
+
+// ── Hooks ─────────────────────────────────────────────────────────────────
+function useProgress() {
+  const [progress, setProgress] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('spacey_progress') || '{}'); } catch { return {}; }
+  });
+
+  const save = useCallback((update) => {
+    setProgress(prev => {
+      const next = { ...prev, ...update };
+      localStorage.setItem('spacey_progress', JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  return [progress, save];
+}
+
+// ── Components ────────────────────────────────────────────────────────────
+
+function Starfield() {
+  const stars = useRef([]);
+  if (!stars.current.length) {
+    stars.current = Array.from({ length: 120 }, (_, i) => ({
+      id: i,
+      x: Math.random() * 100,
+      y: Math.random() * 100,
+      size: Math.random() * 2.5 + 0.5,
+      dur: (Math.random() * 3 + 2).toFixed(1),
+      delay: (Math.random() * 4).toFixed(1),
+      minOp: (Math.random() * 0.2 + 0.1).toFixed(2),
+      maxOp: (Math.random() * 0.5 + 0.5).toFixed(2),
+    }));
+  }
+  return (
+    <div className="starfield" aria-hidden="true">
+      <div className="nebula" style={{ width: 600, height: 600, top: '-15%', left: '-10%', background: 'rgba(108,63,197,0.12)', animationDelay: '0s' }} />
+      <div className="nebula" style={{ width: 500, height: 500, bottom: '5%', right: '-10%', background: 'rgba(37,99,235,0.10)', animationDelay: '6s' }} />
+      {stars.current.map(s => (
+        <div key={s.id} className="star" style={{
+          left: s.x + '%', top: s.y + '%',
+          width: s.size, height: s.size,
+          '--dur': s.dur + 's',
+          '--delay': s.delay + 's',
+          '--min-op': s.minOp,
+          '--max-op': s.maxOp,
+        }} />
+      ))}
+    </div>
+  );
+}
+
+function Header({ xp, totalXp }) {
+  const pct = Math.min(100, (xp / totalXp) * 100);
+  return (
+    <header className="header" role="banner">
+      <div className="logo">
+        <span>🚀</span> Spacey Science
+      </div>
+      <div className="xp-bar-wrap" aria-label={`XP: ${xp} of ${totalXp}`}>
+        <span>XP</span>
+        <div className="xp-bar" role="progressbar" aria-valuenow={xp} aria-valuemax={totalXp}>
+          <div className="xp-fill" style={{ width: pct + '%' }} />
+        </div>
+        <span className="xp-label">{xp}/{totalXp}</span>
+      </div>
+    </header>
+  );
+}
+
+function StepNav({ step }) {
+  const steps = ['Intro', 'Explore', 'Quiz'];
+  return (
+    <nav className="step-nav" aria-label="Lesson progress">
+      {steps.map((label, i) => (
+        <div key={i} className="step-item">
+          {i > 0 && <div className={`step-connector ${i <= step ? 'done' : ''}`} />}
+          <div className="step-col">
+            <div className={`step-circle ${i === step ? 'active' : i < step ? 'done' : ''}`}
+              aria-current={i === step ? 'step' : undefined}>
+              {i < step ? '✓' : i + 1}
+            </div>
+            <div className={`step-label ${i === step ? 'active' : ''}`}>{label}</div>
+          </div>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function Toast({ msg, show }) {
+  return (
+    <div className={`toast ${show ? 'show' : ''}`} role="status" aria-live="polite">
+      {msg}
+    </div>
+  );
+}
+
+// ── Step 1: Planet Intro ──────────────────────────────────────────────────
+function StepIntro({ onNext, selectedPlanet, setSelectedPlanet, progress }) {
+  const planet = PLANETS.find(p => p.id === selectedPlanet);
+  return (
+    <div className="card">
+      <h1 className="card-title">🌌 Choose Your Planet</h1>
+      <p className="card-subtitle">Select a planet to begin your exploration. You'll learn its secrets, experiment with gravity, and take a quiz!</p>
+
+      <div className="planet-grid" role="listbox" aria-label="Planet selection">
+        {PLANETS.map(p => {
+          const completed = progress?.completedPlanets?.includes(p.id);
+          return (
+            <div
+              key={p.id}
+              className={`planet-card ${selectedPlanet === p.id ? 'selected' : ''}`}
+              role="option"
+              aria-selected={selectedPlanet === p.id}
+              tabIndex={0}
+              onClick={() => setSelectedPlanet(p.id)}
+              onKeyDown={e => e.key === 'Enter' && setSelectedPlanet(p.id)}
+            >
+              <span className="planet-emoji">{p.emoji}</span>
+              <div className="planet-name">{p.name}</div>
+              <div className="planet-tag">{completed ? '✅ Done' : p.tag}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {planet && (
+        <div className="fact-panel" key={planet.id}>
+          <div className="fact-panel-title">✦ About {planet.name}</div>
+          <div className="info-chips">
+            <div className="info-chip">🌍 <strong>{planet.gravity} m/s²</strong> gravity</div>
+            <div className="info-chip">🌑 <strong>{planet.moons}</strong> moons</div>
+            <div className="info-chip">📏 <strong>{planet.diameter.toLocaleString()} km</strong> diameter</div>
+            <div className="info-chip">☀️ <strong>{planet.distance} AU</strong> from Sun</div>
+          </div>
+          <ul className="fact-list">
+            {planet.facts.map((f, i) => <li key={i}>{f}</li>)}
+          </ul>
+        </div>
+      )}
+
+      <div className="btn-row">
+        <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+          {progress?.completedPlanets?.length || 0}/6 planets explored
+        </span>
+        <button className="btn btn-primary" disabled={!selectedPlanet} onClick={onNext}>
+          Start Exploring →
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Orbit Canvas ──────────────────────────────────────────────────────────
+function OrbitCanvas({ planet, orbitSpeed, planetSize }) {
+  const canvasRef = useRef(null);
+  const animRef = useRef(null);
+  const angleRef = useRef(0);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      const parent = canvas.parentElement;
+      canvas.width = parent.offsetWidth;
+      canvas.height = parent.offsetHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function draw() {
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2;
+      const orbitR = Math.min(w, h) * 0.35;
+
+      // Stars bg
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      for (let i = 0; i < 30; i++) {
+        ctx.beginPath();
+        ctx.arc((i * 137.5 * w) % w, (i * 97.3 * h) % h, 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Sun
+      const sunGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 28);
+      sunGrad.addColorStop(0, '#fff7ed');
+      sunGrad.addColorStop(0.4, '#fbbf24');
+      sunGrad.addColorStop(1, '#f97316');
+      ctx.shadowBlur = 40;
+      ctx.shadowColor = '#fbbf24';
+      ctx.fillStyle = sunGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Orbit path
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Planet position
+      angleRef.current += 0.005 * orbitSpeed;
+      const px = cx + Math.cos(angleRef.current) * orbitR;
+      const py = cy + Math.sin(angleRef.current) * orbitR;
+
+      // Planet glow
+      ctx.shadowBlur = 20;
+      ctx.shadowColor = planet.color;
+
+      // Planet gradient
+      const pGrad = ctx.createRadialGradient(px - 3, py - 3, 1, px, py, planetSize);
+      pGrad.addColorStop(0, 'white');
+      pGrad.addColorStop(0.3, planet.color);
+      pGrad.addColorStop(1, planet.color + '88');
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(px, py, planetSize, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Saturn rings
+      if (planet.id === 'saturn') {
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(0.5);
+        ctx.scale(1, 0.3);
+        ctx.strokeStyle = 'rgba(217,119,6,0.6)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, planetSize + 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      animRef.current = requestAnimationFrame(draw);
+    }
+    draw();
+
+    return () => {
+      cancelAnimationFrame(animRef.current);
+      window.removeEventListener('resize', resize);
+    };
+  }, [planet, orbitSpeed, planetSize]);
+
+  return <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: '100%' }} aria-label={`${planet.name} orbit simulation`} />;
+}
+
+// ── Step 2: Interactive ────────────────────────────────────────────────────
+function StepInteractive({ planet, onNext, onBack }) {
+  const [orbitSpeed, setOrbitSpeed] = useState(1);
+  const [planetSize, setPlanetSize] = useState(18);
+  const [weight, setWeight] = useState(60);
+
+  const planetWeight = ((weight * planet.gravity) / 9.81).toFixed(1);
+
+  return (
+    <div className="card">
+      <h2 className="card-title">{planet.emoji} Explore {planet.name}</h2>
+      <p className="card-subtitle">Interact with the simulation to understand how {planet.name} orbits the Sun and what its gravity would feel like.</p>
+
+      <div className="orbit-canvas-wrap">
+        <OrbitCanvas planet={planet} orbitSpeed={orbitSpeed} planetSize={planetSize} />
+      </div>
+
+      <div className="sim-controls">
+        <div className="sim-control">
+          <label htmlFor="orbit-speed">Orbit Speed</label>
+          <div className="slider-label">
+            <span>Slow</span>
+            <span className="slider-value">{orbitSpeed.toFixed(1)}×</span>
+            <span>Fast</span>
+          </div>
+          <input id="orbit-speed" type="range" min="0.1" max="5" step="0.1"
+            value={orbitSpeed} onChange={e => setOrbitSpeed(+e.target.value)}
+            aria-label="Adjust orbit speed" />
+        </div>
+        <div className="sim-control">
+          <label htmlFor="planet-size">Planet Size</label>
+          <div className="slider-label">
+            <span>Tiny</span>
+            <span className="slider-value">{planetSize}px</span>
+            <span>Huge</span>
+          </div>
+          <input id="planet-size" type="range" min="8" max="40" step="1"
+            value={planetSize} onChange={e => setPlanetSize(+e.target.value)}
+            aria-label="Adjust planet size" />
+        </div>
+      </div>
+
+      <div className="divider" />
+
+      <div className="slider-section">
+        <div className="fact-panel-title">⚖️ Gravity Calculator</div>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginBottom: '16px', lineHeight: '1.5' }}>
+          Gravity on {planet.name} is <strong style={{ color: 'var(--star-white)' }}>{planet.gravity} m/s²</strong> (Earth = 9.81 m/s²).
+          See how your weight would change!
+        </p>
+        <div className="slider-label">
+          <label htmlFor="weight-slider" style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>Your weight on Earth</label>
+          <span className="slider-value">{weight} kg</span>
+        </div>
+        <input id="weight-slider" type="range" min="10" max="150" step="1"
+          value={weight} onChange={e => setWeight(+e.target.value)}
+          aria-label="Your weight on Earth in kg" />
+        <div style={{ marginTop: '16px', padding: '14px 18px', background: 'rgba(37,99,235,0.08)', borderRadius: '10px', border: '1px solid rgba(37,99,235,0.2)' }}>
+          <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Your weight on {planet.name}: </span>
+          <strong style={{ color: 'var(--star-yellow)', fontSize: '1.2rem' }}>{planetWeight} kg</strong>
+          <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginLeft: '6px' }}>
+            ({weight < +planetWeight ? '↑ heavier!' : weight > +planetWeight ? '↓ lighter!' : '= same!'})
+          </span>
+        </div>
+      </div>
+
+      <div className="btn-row">
+        <button className="btn btn-ghost" onClick={onBack}>← Back</button>
+        <button className="btn btn-primary" onClick={onNext}>Take the Quiz →</button>
+      </div>
+    </div>
+  );
+}
+
+// ── Step 3: Quiz ────────────────────────────────────────────────────────────
+function StepQuiz({ planet, onComplete, onBack }) {
+  const questions = QUIZ_BANK[planet.id] || [];
+  const [current, setCurrent] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [answered, setAnswered] = useState(false);
+  const [score, setScore] = useState(0);
+  const [done, setDone] = useState(false);
+
+  const q = questions[current];
+
+  function pick(i) {
+    if (answered) return;
+    setSelected(i);
+    setAnswered(true);
+    if (i === q.a) setScore(s => s + 1);
+  }
+
+  function next() {
+    if (current + 1 >= questions.length) {
+      setDone(true);
+      onComplete(score + (selected === q.a ? 1 : 0), questions.length);
+    } else {
+      setCurrent(c => c + 1);
+      setSelected(null);
+      setAnswered(false);
+    }
+  }
+
+  if (done) return null;
+
+  return (
+    <div className="card">
+      <div className="quiz-header">
+        <div>
+          <h2 className="card-title" style={{ marginBottom: 0 }}>{planet.emoji} {planet.name} Quiz</h2>
+          <p className="quiz-progress-text">Question {current + 1} of {questions.length}</p>
+        </div>
+        <div className="quiz-score-badge">⭐ {score}/{current}</div>
+      </div>
+
+      {/* Progress bar */}
+      <div style={{ height: 6, background: 'rgba(255,255,255,0.08)', borderRadius: 99, marginBottom: 24, overflow: 'hidden' }}>
+        <div style={{ height: '100%', width: `${((current) / questions.length) * 100}%`, background: 'linear-gradient(90deg, #2563eb, #6c3fc5)', borderRadius: 99, transition: 'width 0.5s ease' }} />
+      </div>
+
+      <p className="question-text">{q.q}</p>
+
+      <div className="answer-grid" role="radiogroup" aria-label="Answer choices">
+        {q.opts.map((opt, i) => {
+          let cls = 'answer-btn';
+          if (answered) {
+            if (i === q.a) cls += ' reveal-correct correct';
+            else if (i === selected && selected !== q.a) cls += ' wrong';
+          }
+          return (
+            <button key={i} className={cls} onClick={() => pick(i)}
+              disabled={answered}
+              aria-pressed={selected === i}
+              role="radio"
+              aria-checked={selected === i}>
+              <span style={{ marginRight: 8, opacity: 0.5 }}>{String.fromCharCode(65 + i)}.</span>
+              {opt}
+            </button>
+          );
+        })}
+      </div>
+
+      {answered && (
+        <div className={`feedback-bar ${selected === q.a ? 'correct' : 'wrong'}`}>
+          {selected === q.a
+            ? '🎉 Correct! Great work, Space Explorer!'
+            : `❌ Not quite! The correct answer was: "${q.opts[q.a]}"`}
+        </div>
+      )}
+
+      <div className="btn-row">
+        <button className="btn btn-ghost" onClick={onBack}>← Back</button>
+        {answered && (
+          <button className="btn btn-primary" onClick={next}>
+            {current + 1 >= questions.length ? 'See Results 🚀' : 'Next Question →'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Completion Screen ────────────────────────────────────────────────────
+function CompletionScreen({ planet, score, total, progress, onRestart, onPickAnother }) {
+  const pct = Math.round((score / total) * 100);
+  const stars = pct >= 100 ? 3 : pct >= 66 ? 2 : 1;
+  const badgeEmoji = pct === 100 ? '🏆' : pct >= 66 ? '🥈' : '🥉';
+  const completedCount = progress?.completedPlanets?.length || 0;
+
+  return (
+    <div className="card">
+      <div className="completion-screen">
+        <div className="badge-container">
+          <div className="badge-ring" />
+          <span className="badge-icon">{badgeEmoji}</span>
+        </div>
+
+        <div className="badge-stars" aria-label={`${stars} out of 3 stars`}>
+          {[1, 2, 3].map(i => (
+            <span key={i} className="badge-star" style={{ opacity: i <= stars ? 1 : 0.2 }}>⭐</span>
+          ))}
+        </div>
+
+        <h2 className="completion-title">
+          {pct === 100 ? 'Perfect Score!' : pct >= 66 ? 'Well Done!' : 'Keep Exploring!'}
+        </h2>
+        <p className="completion-subtitle">
+          You completed the <strong style={{ color: 'var(--star-white)' }}>{planet.name}</strong> lesson.
+          {pct === 100
+            ? " You answered every question correctly! You're a true Space Expert!"
+            : " Keep studying and you'll ace it next time!"}
+        </p>
+
+        <div className="score-display">
+          <span>📊 Score</span>
+          <span>{score}/{total} — {pct}%</span>
+        </div>
+
+        <div className="divider" />
+
+        <div style={{ marginBottom: 28 }}>
+          <div className="fact-panel-title" style={{ marginBottom: 12 }}>🏅 Your Badges</div>
+          <div className="badges-row">
+            {PLANETS.map(p => {
+              const earned = progress?.completedPlanets?.includes(p.id);
+              return (
+                <div key={p.id} className={`badge-chip ${earned ? 'earned' : ''}`}>
+                  {p.emoji} {p.name}
+                </div>
+              );
+            })}
+          </div>
+          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 12 }}>
+            {completedCount}/6 planets completed
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <button className="btn btn-ghost" onClick={onRestart}>↩ Try Again</button>
+          <button className="btn btn-primary" onClick={onPickAnother}>
+            🚀 Explore Another Planet
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── App ────────────────────────────────────────────────────────────────────
+function App() {
+  const [step, setStep] = useState(0);
+  const [selectedPlanet, setSelectedPlanet] = useState(null);
+  const [quizScore, setQuizScore] = useState(null);
+  const [quizTotal, setQuizTotal] = useState(null);
+  const [progress, saveProgress] = useProgress();
+  const [toast, setToast] = useState({ msg: '', show: false });
+  const [xp, setXp] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('spacey_xp') || '0'); } catch { return 0; }
+  });
+  const toastTimer = useRef(null);
+
+  const planet = PLANETS.find(p => p.id === selectedPlanet);
+
+  function showToast(msg) {
+    clearTimeout(toastTimer.current);
+    setToast({ msg, show: true });
+    toastTimer.current = setTimeout(() => setToast(t => ({ ...t, show: false })), 3000);
+  }
+
+  function handleQuizComplete(score, total) {
+    setQuizScore(score);
+    setQuizTotal(total);
+
+    // Save progress
+    const earned = Math.round((score / total) * 100);
+    const newXp = xp + earned;
+    setXp(newXp);
+    localStorage.setItem('spacey_xp', newXp);
+
+    const prev = progress?.completedPlanets || [];
+    if (!prev.includes(selectedPlanet)) {
+      saveProgress({
+        completedPlanets: [...prev, selectedPlanet],
+        [`${selectedPlanet}_score`]: earned,
+        lastCompleted: new Date().toISOString(),
+      });
+    }
+
+    showToast(`🎉 Lesson complete! +${earned} XP earned!`);
+    setStep(3);
+  }
+
+  function handleRestart() {
+    setStep(2);
+    setQuizScore(null);
+    setQuizTotal(null);
+  }
+
+  function handlePickAnother() {
+    setStep(0);
+    setSelectedPlanet(null);
+    setQuizScore(null);
+    setQuizTotal(null);
+  }
+
+  return (
+    <>
+      <Starfield />
+      <div className="app">
+        <Header xp={xp} totalXp={600} />
+        {step < 3 && <StepNav step={step} />}
+
+        <main className="main" id="main-content">
+          {step === 0 && (
+            <StepIntro
+              onNext={() => setStep(1)}
+              selectedPlanet={selectedPlanet}
+              setSelectedPlanet={setSelectedPlanet}
+              progress={progress}
+            />
+          )}
+          {step === 1 && planet && (
+            <StepInteractive
+              planet={planet}
+              onNext={() => setStep(2)}
+              onBack={() => setStep(0)}
+            />
+          )}
+          {step === 2 && planet && (
+            <StepQuiz
+              planet={planet}
+              onComplete={handleQuizComplete}
+              onBack={() => setStep(1)}
+            />
+          )}
+          {step === 3 && planet && (
+            <CompletionScreen
+              planet={planet}
+              score={quizScore}
+              total={quizTotal}
+              progress={progress}
+              onRestart={handleRestart}
+              onPickAnother={handlePickAnother}
+            />
+          )}
+        </main>
+      </div>
+      <Toast msg={toast.msg} show={toast.show} />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
