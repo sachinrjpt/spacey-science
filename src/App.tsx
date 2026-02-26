@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 
-import { Starfield } from '@/components/Starfield';
+// import { Starfield } from '@/components/Starfield';
 import { Header } from '@/components/Header';
 import { StepNav } from '@/components/StepNav';
 import { Toast } from '@/components/Toast';
@@ -10,7 +10,7 @@ import { StepInteractive } from '@/steps/StepInteractive';
 import { StepQuiz } from '@/steps/StepQuiz';
 import { CompletionScreen } from '@/steps/CompletionScreen';
 import { useProgressStore } from '@/store/useProgressStore';
-import { PLANETS } from '@/data/planets';
+// import { PLANETS } from '@/data/planets';
 import type { Planet, LessonStep } from '@/types';
 
 export default function App() {
